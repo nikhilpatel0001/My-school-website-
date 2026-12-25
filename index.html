@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vedaram International School - Report Card Desk</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top-header flex-between">
+      <div>
+        <h1 class="school-title" id="displaySchoolTitle">Vedaram International School</h1>
+        <p class="school-sub">Class Teacher Report Desk · Null-Safe Scoring &amp; Official A4 PDF</p>
+      </div>
+      <div class="row-gap">
+        <button onclick="openAddClassModal()">+ New Class</button>
+        <button class="btn-dark" onclick="exportCSV()">Download Excel (.CSV)</button>
+      </div>
+    </header>
+    <section class="card">
+      <div class="flex-between">
+        <h2 style="margin:0;font-size:20px;" id="displayClassHeading">Class 8th</h2>
+        <div class="row-gap" id="sectionPills"></div>
+      </div>
+      <div class="switcher-bar">
+        <div><label>Select Class</label><select id="classSelect" onchange="onClassChange()"></select></div>
+        <div><label>Quick Add Section</label><div class="row-gap"><input id="quickSectionName" placeholder="e.g. 8th C" style="flex:1;" /><button onclick="addSection()">Add</button></div></div>
+      </div>
+      <div class="meta-row">
+        <span>School: <strong id="metaSchool">Vedaram International School</strong></span>
+        <span>Class: <strong id="metaClass">Class 8th</strong></span>
+        <span>Section: <strong id="metaSection">8th A</strong></span>
+        <span>Students: <strong id="metaStudents">0</strong></span>
+      </div>
+    </section>
+        <nav class="tabs">
+      <button class="tab-btn active" data-tab="list" onclick="switchTab('list')">Student List &amp; Ranks</button>
+      <button class="tab-btn" data-tab="addStudent" onclick="switchTab('addStudent')">+ Add Students</button>
+      <button class="tab-btn" data-tab="addMarks" onclick="switchTab('addMarks')">Add / Update Marks</button>
+      <button class="tab-btn" data-tab="exams" onclick="switchTab('exams')">Exams &amp; Subjects</button>
+    </nav>
+    <section id="panel-list" class="panel active">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:10px;"><h3 style="margin:0;" id="listTitle">Students</h3><select id="listExamFilter" onchange="renderAll()" style="width:auto;"></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Overall Rank</th><th>Sec Rank</th><th>Roll</th><th>Name</th><th>Scholar</th><th>Total (Filled)</th><th>% So Far</th><th>Grade</th><th>Action</th></tr></thead><tbody id="studentTableBody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;"><h3 style="margin:0;">Performance &amp; Rank Graph</h3><small style="color:var(--muted);">Green = Top Rank · Red = Lowest · Null excluded</small><select id="graphMetric" onchange="renderGraph()" style="width:auto;"></select></div>
+        <div id="rankGraphContainer"></div>
+      </div>
+    </section>
+    <section id="panel-addStudent" class="panel"><div class="card"><h3 style="margin-top:0;">Add New Student</h3><div class="grid-form"><div><label>Student Name *</label><input id="newName" /></div><div><label>Roll Number *</label><input id="newRoll" /></div><div><label>Scholar Number</label><input id="newScholar" /></div><div><label>Contact Number</label><input id="newPhone" /></div><div><label>Section</label><select id="newSection"></select></div></div><div style="margin-top:14px;"><button class="btn-accent" onclick="addStudent()">Save Student</button></div></div></section>
+    <section id="panel-addMarks" class="panel"><div class="card"><div class="flex-between" style="margin-bottom:12px;"><h3 style="margin:0;">Subject-Wise Marks <span id="marksSectionLabel"></span></h3><div class="row-gap"><select id="marksExamSelect" onchange="renderMarksEditor()" style="width:auto;"></select><button class="btn-accent" onclick="saveMarksForExam()">Save Marks</button></div></div><div class="table-wrap" id="marksEditorWrap"></div></div></section>
+    <section id="panel-exams" class="panel"><div class="card"><h3 style="margin-top:0;">Exams / Tests</h3><div id="examListContainer"></div><div class="row-gap" style="margin-top:12px;"><input id="newExamName" placeholder="e.g. PT-4" style="max-width:240px;" /><input type="number" id="newExamMax" value="100" min="1" style="max-width:95px;" /><button class="btn-dark" onclick="addExam()">+ Add Exam</button></div></div><div class="card"><h3 style="margin-top:0;">Subjects</h3><div class="row-gap" id="subjectChips" style="margin-bottom:12px;"></div><div class="row-gap"><input id="newSubjectName" placeholder="e.g. English" style="max-width:240px;" /><button class="btn-dark" onclick="addSubject()">+ Add Subject</button></div></div></section>
+        <footer class="setup-banner flex-between"><div><strong>Optional Pre-Filled Setup:</strong> ₹500 per class one-time pre-filled data setup.</div><button onclick="exportCSV()">Export Class CSV</button></footer>
+  </div>
+  <div class="modal-overlay" id="profileModal"><div class="modal"><div class="flex-between no-print" style="margin-bottom:12px;"><span style="font-size:13px;font-weight:700;color:var(--muted);">Official A4 Report Card Preview</span><div class="row-gap"><button class="btn-dark" onclick="window.print()">Print / Save PDF</button><button onclick="closeProfileModal()">Close</button></div></div><div class="report-sheet"><div class="report-header"><div class="session-tag">Academic Session 2026-27</div><h1 id="printSchoolTitle">Vedaram International School</h1><p id="printSubTitle">Official Student Progress &amp; Report Card</p></div><div class="info-grid"><div><span>Student Name</span><strong id="profName">-</strong></div><div><span>Roll Number</span><strong id="profRoll">-</strong></div><div><span>Scholar Number</span><strong id="profScholar">-</strong></div><div><span>Class &amp; Section</span><strong id="profSection">-</strong></div><div><span>Contact Number</span><strong id="profPhone">-</strong></div><div><span>Overall Class Rank</span><strong id="profOverallRank">-</strong></div><div><span>Section Rank</span><strong id="profSecRank">-</strong></div><div><span>Result Status</span><strong id="profStatus">-</strong></div></div><div class="table-wrap"><table class="report-table" id="profMatrixTable"></table></div><div class="kpi-row"><div class="kpi-box"><span>Total Obtained</span><strong id="profTotal">Null</strong></div><div class="kpi-box"><span>Max (Filled)</span><strong id="profMax">Null</strong></div><div class="kpi-box"><span>Percentage So Far</span><strong id="profPct">Null</strong></div><div class="kpi-box"><span>Overall Grade</span><strong id="profGrade">Null</strong></div></div><div class="sig-row"><div>Class Teacher</div><div>Exam Controller</div><div>Principal</div></div><div class="report-footer-note">Note: Blank entries are marked as "Null" and excluded from Total, Percentage, and Rank calculation.</div></div></div></div>
+  <div class="modal-overlay" id="classModal"><div class="modal" style="max-width:440px;"><div class="flex-between" style="margin-bottom:10px;"><h2 style="margin:0;font-size:19px;">Add Class</h2><button onclick="closeClassModal()">Close</button></div><div style="display:flex;flex-direction:column;gap:10px;"><label>Class Name<input id="newClassName" placeholder="e.g. Class 9th" /></label><label>Sections<input id="newClassSections" value="9th A, 9th B" /></label><button class="btn-dark" onclick="createClass()">Create &amp; Switch</button></div></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
